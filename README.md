@@ -5,7 +5,8 @@
 # Fam-Assist
 
 **A voice-first family task assistant that understands Malay and English.**
-Say _"Noah beli roti rabu, Maryam basuh kasut khamis"_ — Fam-Assist creates two tasks in two family folders and rings an alarm at the right time.
+
+Say _"Noah beli roti rabu, Maryam basuh kasut khamis"_ and Fam-Assist creates two tasks in two family folders, then rings an alarm at the right time.
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-%5E3.11-0175C2?logo=dart&logoColor=white)
@@ -19,62 +20,64 @@ Say _"Noah beli roti rabu, Maryam basuh kasut khamis"_ — Fam-Assist creates tw
 
 ## Table of contents
 
-- [Why Fam-Assist](#why-fam-assist)
-- [Features](#features)
-- [How the voice pipeline works](#how-the-voice-pipeline-works)
+- [About](#about)
+- [Key features](#key-features)
+- [How it works](#how-it-works)
 - [Speaking guide](#speaking-guide)
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
-- [Firestore data model & security](#firestore-data-model--security)
-- [Building a release APK](#building-a-release-apk)
-- [Testing the alarm](#testing-the-alarm)
+- [Data model and security](#data-model-and-security)
 - [Known limitations](#known-limitations)
 - [Documentation](#documentation)
 - [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+- [Author](#author)
 
 ---
 
-## Why Fam-Assist
+## About
 
-Family chores are spoken, not typed: _"Mama hantar Naura ke sekolah isnin pukul 7"_. Fam-Assist lets one person speak for the whole household, sorts every task into a **folder per family member**, and makes sure nobody forgets with an **alarm-grade reminder** that works offline.
+Family chores are spoken, not typed: _"Mama hantar Naura ke sekolah isnin pukul 7"_.
 
-## Features
+Fam-Assist lets one person speak for the whole household. It sorts every task into a **folder for each family member** and makes sure nobody forgets, with an **alarm-grade reminder** that works offline.
 
-### Voice & language understanding
+The language understanding is built from scratch in Dart as a **rule-based NLP pipeline**. It needs no cloud AI service, so it is fast, free and private.
 
-- 🎙️ **Tap-to-talk** recording that keeps listening through pauses (auto-restarts Android's recogniser).
-- 🗣️ **Malay + English**, including code-switching, spoken numbers (_pukul lapan_), and common speech-to-text mistakes (_ahay → ahad_).
-- 🧩 **Several tasks in one recording** (up to 10) — split by commas, repeated dates, new verbs, or _"X dan Y"_.
-- 👤 **Sound-alike name matching** — _Eva_ still finds the folder **Iwa**; _Laura_ finds **Naura**.
-- 🗂️ **New names create folders automatically** — a guest with zero folders can say _"Maryam booking hotel jumaat"_ and the folder _Maryam_ is created on save.
-- ✅ **Confirm screen** (fix folder, untick tasks) **or Hands-free mode** that saves immediately with a 10-second **UNDO**.
-- 🌐 Voice language: _Auto / Bahasa Melayu / English_.
+## Key features
 
-### Reminders
+**Voice and language**
 
-- ⏰ **Alarm at the exact task time** (alarm volume, insistent sound, vibration, 60 s) plus a **24-hour heads-up**.
-- 🔕 **Done / Dismiss buttons on the notification** — works with the app closed; actions are queued offline and synced later.
-- 🔁 Survives phone reboot; re-armed on every launch for pending future tasks.
+- 🎙️ Tap-to-talk recording that keeps listening through pauses
+- 🗣️ Malay and English in the same sentence, spoken numbers (_pukul lapan_) and common speech-recognition mistakes (_ahay → ahad_)
+- 🧩 Several tasks in one recording (up to 10), split by commas, repeated dates, new verbs or _"X dan Y"_
+- 👤 Sound-alike name matching: _Eva_ finds the folder **Iwa**
+- 🗂️ A new spoken name creates a new folder automatically
+- ✅ Confirm screen, or **Hands-free mode** that saves at once with a 10-second **Undo**
 
-### Task management
+**Reminders**
 
-- 📁 Folder per family member with emoji icons, real-time sync.
-- 🚦 Task states: **Completed (green) · Overdue (red) · Due ≤ 24 h (yellow) · Upcoming (white)**.
-- ⌨️ **Type-a-task** sheet (Task · Folder · When) for when you can't speak — same folder reuse and alarms as voice.
-- 🔍 Search, status filters, date ranges (Today / This week / This month / Custom), multi-select delete.
+- ⏰ Alarm at the exact task time, plus a **24-hour heads-up**
+- 🔕 **Done / Dismiss** buttons on the notification, even when the app is closed
+- 📴 Works offline and survives a phone restart
 
-### Accounts & security
+**Task management**
 
-- 👤 Username + password login, **Google Sign-In**, and **Guest mode** (no sign-up).
-- 🔄 Guest → account **without losing tasks** (linking) or into an existing account (carry-over).
-- 🛡️ Client-side **lockout** after 3 failed logins, password-reset with cooldown, change password, delete account (full data wipe).
-- 🔐 Per-user **Firestore Security Rules** (`user_id == request.auth.uid`).
+- 📁 One folder per family member, synced in real time
+- 🚦 Task states: **Completed** (green), **Overdue** (red), **Due within 24 h** (yellow), **Upcoming** (white)
+- ⌨️ Type-a-task sheet for when you cannot speak
+- 🔍 Search, status filters, date ranges and multi-select delete
 
-## How the voice pipeline works
+**Accounts and security**
+
+- 👤 Username login, Google Sign-In and **Guest mode**
+- 🔄 Guest data is kept when the guest creates or logs in to an account
+- 🛡️ Login lockout, password reset, change password and full account deletion
+- 🔐 Per-user Firestore Security Rules
+
+➡️ The full feature list with code locations is in **[docs/FEATURES.md](docs/FEATURES.md)**.
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -89,13 +92,13 @@ flowchart LR
     I --> J[⏰ Local alarm<br/>+ 24h reminder]
 ```
 
-It is **classical, rule-based NLP** (regex, dictionaries, stemming, edit-distance and phonetic matching) — no cloud LLM, so parsing is instant, free and private. Only speech-to-text is done by the phone's Google recogniser.
-
-➡️ Full walk-through with code and line numbers: **[docs/NLP_PIPELINE.md](docs/NLP_PIPELINE.md)**
+The NLP is **classical and rule-based**: regular expressions, word lists, stemming, edit-distance and phonetic matching. Only speech-to-text is done by a trained model, and that model belongs to the phone's Google recogniser.
 
 <p align="center">
   <img src="assets/NLP_Pipeline.png" alt="Fam-Assist NLP pipeline" width="100%"/>
 </p>
+
+➡️ A step-by-step walkthrough with code is in **[docs/NLP_PIPELINE.md](docs/NLP_PIPELINE.md)**.
 
 ## Speaking guide
 
@@ -106,37 +109,46 @@ It is **classical, rule-based NLP** (regex, dictionaries, stemming, edit-distanc
 | `Ali basuh baju, sental tandas harini`           | **2 tasks** for Ali, both today (the date is shared) |
 | `Noah beli roti rabu, Maryam basuh kasut khamis` | 2 tasks, 2 folders, 2 dates                          |
 | `Maryam basuh baju dan sental tandas rabu`       | 2 tasks for Maryam (split at the second verb)        |
-| `Mama beli roti dan susu esok`                   | **1 task** (a shopping list isn't split)             |
+| `Mama beli roti dan susu esok`                   | **1 task** (a shopping list is not split)            |
 
-**Pattern:** _Name → Task → Date → (Time)_.
-Defaults: no time → **09:00**; _hari ini / esok_ with no time → **17:00**; _malam ini_ → **20:00**; _pukul 5_ (no am/pm) → **5 PM**, _pukul 8_ → **8 AM**. Past dates are rejected.
+**Pattern:** _Name → Task → Date → (Time)_
+
+**Default times:**
+
+- No time said: **09:00**
+- _hari ini_ or _esok_ with no time: **17:00**
+- _malam ini_: **20:00**
+- _pukul 5_ with no am/pm: **5 PM**. _pukul 8_: **8 AM**
+
+Dates in the past are rejected.
 
 ## Architecture
 
 <p align="center">
   <img src="assets/ArchitectureDesign.png" alt="Fam-Assist architecture" width="100%"/>
 </p>
+
 ## Tech stack
 
-| Layer         | Technology                                                                              |
-| ------------- | --------------------------------------------------------------------------------------- |
-| UI            | Flutter (Material 3)                                                                    |
-| Auth          | Firebase Authentication — email/password (via username lookup), Google, Anonymous       |
-| Database      | Cloud Firestore (real-time streams)                                                     |
-| Speech        | `speech_to_text` (on-device Google recogniser)                                          |
-| NLP           | Custom Dart pipeline (Malay + English)                                                  |
-| Alarms        | `flutter_local_notifications`, `timezone`                                               |
-| Local storage | `shared_preferences` (lockout counters, offline action queue, guest stash, preferences) |
-| Dates         | `intl`                                                                                  |
-| CI            | GitHub Actions → release APK                                                            |
+| Layer         | Technology                                                                       |
+| ------------- | -------------------------------------------------------------------------------- |
+| UI            | Flutter (Material 3)                                                             |
+| Auth          | Firebase Authentication: username/email and password, Google, Anonymous (guest)  |
+| Database      | Cloud Firestore (real-time streams)                                              |
+| Speech        | `speech_to_text` (on-device Google recogniser)                                   |
+| NLP           | Custom Dart pipeline (Malay + English)                                           |
+| Alarms        | `flutter_local_notifications`, `timezone`                                        |
+| Local storage | `shared_preferences` (login lockout, offline action queue, guest data, settings) |
+| Dates         | `intl`                                                                           |
+| CI            | GitHub Actions                                                                   |
 
 ## Project structure
 
 ```
-fam_assist/
+Fam-Assist-Application/
 ├── lib/
-│   ├── main.dart                         # bootstrap, splash, routing
-│   ├── firebase_options.dart             # generated by FlutterFire CLI
+│   ├── main.dart                          # start-up, splash, routing
+│   ├── firebase_options.dart              # generated by FlutterFire CLI
 │   ├── screens/
 │   │   ├── login_screen.dart  register_screen.dart  forgot_password_screen.dart
 │   │   ├── create_folder_screen.dart  dashboard_screen.dart
@@ -150,26 +162,26 @@ fam_assist/
 │   │   └── notification_scheduler.dart
 │   ├── utils/task_state.dart
 │   └── widgets/task_card.dart  add_task_sheet.dart
-├── android/                              # manifest permissions + receivers for alarms
-├── assets/                               # bg.png, logo.png, emoji1-7.png
-├── docs/                                 # FEATURES.md, NLP_PIPELINE.md
+├── android/                               # permissions and receivers for alarms
+├── assets/                                # images and diagrams
+├── docs/                                  # FEATURES.md, NLP_PIPELINE.md
 ├── firestore.rules
-└── .github/workflows/                    # APK build
+└── .github/workflows/                     # CI build
 ```
 
 ## Getting started
 
-### Prerequisites
+### Requirements
 
-- Flutter SDK (Dart `^3.11.4`), Android Studio / SDK, JDK 17
+- Flutter SDK (Dart `^3.11.4`), Android SDK and JDK 17
 - A Firebase project
-- An Android phone (speech recognition and alarms need a real device; emulators are unreliable)
+- A physical Android phone is recommended, because speech recognition and alarms behave best on a real device
 
-### 1. Clone & install
+### 1. Clone and install
 
 ```bash
-git clone https://github.com/<your-username>/fam-assist.git
-cd fam-assist
+git clone https://github.com/annurnasuha01-wq/Fam-Assist-Application.git
+cd Fam-Assist-Application
 flutter pub get
 ```
 
@@ -177,18 +189,17 @@ flutter pub get
 
 ```bash
 dart pub global activate flutterfire_cli
-flutterfire configure          # generates lib/firebase_options.dart + google-services.json
+flutterfire configure
 ```
 
-In the **Firebase Console**:
+Then, in the Firebase Console:
 
-1. **Authentication → Sign-in method:** enable **Email/Password**, **Google** and **Anonymous** (guest mode needs it).
-2. **Google Sign-In on Android:** add your debug/release **SHA-1 and SHA-256** fingerprints to the Android app.
-3. **Firestore Database:** create it, then deploy `firestore.rules` and the indexes below.
+1. **Authentication → Sign-in method:** enable **Email/Password**, **Google** and **Anonymous**.
+2. **Google Sign-In on Android:** add your SHA-1 and SHA-256 fingerprints to the Android app.
+3. **Firestore Database:** create the database, then deploy `firestore.rules` and the indexes below.
 
-### 3. Firestore indexes
-
-The app uses three queries that need composite indexes (Firestore also prints a one-click link in the debug console the first time each runs). Save as `firestore.indexes.json` and run `firebase deploy --only firestore:indexes`:
+<details>
+<summary><b>Firestore indexes (firestore.indexes.json)</b></summary>
 
 ```json
 {
@@ -223,81 +234,72 @@ The app uses three queries that need composite indexes (Firestore also prints a 
 }
 ```
 
-### 4. Run
+Deploy with `firebase deploy --only firestore:indexes`.
+
+</details>
+
+### 3. Run
 
 ```bash
 flutter run
 ```
 
-On first launch allow **Microphone**, **Notifications**, and (Android 12+) **Alarms & reminders** so alarms ring at the exact minute. Install _"Speech Recognition & Synthesis by Google"_ and the **Malay** voice pack for best accuracy.
+On first launch, allow **Microphone**, **Notifications** and (Android 12 and later) **Alarms & reminders**, so alarms ring at the exact minute. For the best accuracy, install _Speech Recognition & Synthesis by Google_ and the Malay voice pack.
 
-## Firestore data model & security
+### Try the alarm
 
-| Collection            | Purpose                                                                |
-| --------------------- | ---------------------------------------------------------------------- |
-| `users/{uid}`         | profile (username, email, provider)                                    |
-| `usernames/{key}`     | username → email lookup for login (public `get`, no `list`)            |
-| `folders/{id}`        | family-member folders                                                  |
-| `tasks/{id}`          | tasks with `status`: `pending · completed · overdue`                   |
-| `voice_inputs/{id}`   | raw transcript of each recording                                       |
-| `nlp_processing/{id}` | one parsed result per detected task (intent, folder, date, confidence) |
-| `notifications/{id}`  | audit record of scheduled reminders                                    |
+Open the Dashboard, then **profile menu → Test alarm**. A task due in 30 seconds is created. Lock the phone and wait for the alarm, which shows **Done** and **Dismiss** buttons.
 
-All collections except `usernames` are restricted to the owner (`user_id == request.auth.uid`).
+## Data model and security
 
-**Security notes**
+| Collection            | Purpose                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| `users/{uid}`         | Profile (username, email, sign-in provider)                    |
+| `usernames/{key}`     | Username → email lookup used for username login                |
+| `folders/{id}`        | Family-member folders                                          |
+| `tasks/{id}`          | Tasks, with status `pending`, `completed` or `overdue`         |
+| `voice_inputs/{id}`   | Raw transcript of each recording                               |
+| `nlp_processing/{id}` | One parsed result per detected task (folder, date, confidence) |
+| `notifications/{id}`  | Record of each scheduled reminder                              |
 
-- Firebase API keys in `firebase_options.dart` are _identifiers_, not secrets, but you should still: restrict the keys in Google Cloud Console, enable **Firebase App Check**, and keep the security rules strict.
-- The login lockout is client-side (it deters casual guessing); Firebase Auth's own throttling and App Check are the real server-side protection.
-- `usernames/{key}` exposes the email for a known username (needed for username login). If that trade-off is not acceptable, move the lookup to a Cloud Function.
+**Security design**
 
-## Building a release APK
-
-```bash
-flutter build apk --release
-# → build/app/outputs/flutter-apk/app-release.apk
-```
-
-The included GitHub Actions workflow does this on every push to `main` and uploads the APK as an artifact.
-
-> ⚠️ **Before publishing to the Play Store:** replace the debug signing config in `android/app/build.gradle.kts`, and unify the application id (`com.example.fam_assist` on Android vs. `com.aiwa.famassist` on iOS).
-
-## Testing the alarm
-
-1. Open the Dashboard → **profile menu → "Test alarm"**.
-2. A task due in 30 seconds is created; lock the phone.
-3. The alarm rings with **✔ Done** and **Dismiss** buttons.
-
-If it rings late, enable **Settings → Apps → Fam-Assist → Alarms & reminders**, and exclude the app from aggressive battery optimisation (some vendors kill background alarms).
+- Every collection except `usernames` can only be read and written by its owner (`user_id == request.auth.uid`).
+- `usernames/{key}` allows reading one document by key but never listing, which is what username login needs.
+- Failed logins are limited to 3 attempts, then a 60-second lockout. This is a client-side layer on top of Firebase Authentication's own throttling.
+- Deleting an account removes the user's tasks, folders, voice records, NLP records, reminders, username and login.
 
 ## Known limitations
 
-- Speech is converted **live on the device**; no audio file is stored (`audio_path` is always `null`).
-- Android-focused; iOS options exist in `firebase_options.dart`, but alarm behaviour was designed around Android.
-- Understanding is **rule-based**: very free-form sentences, rare verbs or unusual date phrasings may need a rule added (new verbs go into one list: `IntentDetector._taskActionWords`).
-- A task spoken on the _same weekday it is said_ with no time creates a reminder for the next full hour rather than next week (see [docs/NLP_PIPELINE.md §8](docs/NLP_PIPELINE.md#8-observations-from-reading-the-code-worth-knowing)).
-- Maximum **10 tasks per recording**.
+- Speech is converted live on the device, so no audio file is stored.
+- The app is built for Android. Alarm behaviour is designed around Android.
+- Understanding is rule-based. Very free-form sentences or rare verbs may not be recognised. New verbs are added to a single list, `_taskActionWords`.
+- One recording can hold up to 10 tasks.
+- A weekday spoken on that same weekday, with no time, sets the reminder for the next full hour.
 
 ## Documentation
 
-| Document                                     | Contents                                                                     |
-| -------------------------------------------- | ---------------------------------------------------------------------------- |
-| [docs/FEATURES.md](docs/FEATURES.md)         | Every feature mapped to file + line numbers                                  |
-| [docs/NLP_PIPELINE.md](docs/NLP_PIPELINE.md) | Mic-to-alarm pipeline, NLP techniques, task-splitting rules, worked examples |
+| Document                                     | Contents                                                             |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| [docs/FEATURES.md](docs/FEATURES.md)         | Every feature, with the file and lines that implement it             |
+| [docs/NLP_PIPELINE.md](docs/NLP_PIPELINE.md) | From mic tap to alarm: techniques, task-splitting rules and examples |
 
 ## Roadmap
 
-- [ ] Unit tests for `VoiceTaskParser` (table-driven BM/EN sentences)
-- [ ] Shared family accounts (several users, one folder set)
+- [ ] Unit tests for the voice parser (table of Malay and English sentences)
+- [ ] Shared family accounts (several users, one set of folders)
 - [ ] Recurring tasks ("setiap hari Isnin")
-- [ ] iOS alarm behaviour
+- [ ] iOS alarm support
 - [ ] Optional cloud-NLP fallback for sentences the rules cannot parse
-- [ ] Firebase App Check + Cloud Function for username lookup
+- [ ] Firebase App Check
 
-## Contributing
+## Author
 
-1. Fork → create a branch (`feat/your-feature`)
-2. Run `flutter analyze` and `flutter test`
-3. Open a pull request describing the change
+Developed by **Annur Nasuha** as a Final Year Project.
+GitHub: [@annurnasuha01-wq](https://github.com/annurnasuha01-wq)
 
-To teach the parser a new action word, add it to `_taskActionWords` in `voice_task_parser.dart` (verbs only — nouns such as _baju_ or _kereta_ would cause wrong splits).
+© 2026 Annur Nasuha. All rights reserved. This repository is shared to show the project. Please contact the author before reusing the code.
+
+---
+
+<div align="center">Built with Flutter and Firebase · Made for busy families 🏠</div>
