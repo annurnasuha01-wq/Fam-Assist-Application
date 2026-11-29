@@ -92,6 +92,7 @@ flowchart LR
 It is **classical, rule-based NLP** (regex, dictionaries, stemming, edit-distance and phonetic matching) — no cloud LLM, so parsing is instant, free and private. Only speech-to-text is done by the phone's Google recogniser.
 
 ➡️ Full walk-through with code and line numbers: **[docs/NLP_PIPELINE.md](docs/NLP_PIPELINE.md)**
+<img src="assets/NLP_Pipeline.png" alt="Fam-Assist NLP_Pipeline" width="140"/>
 
 ## Speaking guide
 
@@ -109,25 +110,7 @@ Defaults: no time → **09:00**; _hari ini / esok_ with no time → **17:00**; _
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    subgraph App[Flutter app]
-        UI[Screens<br/>Dashboard · Folders · Tasks · Auth · Profile]
-        SVC[Services<br/>Auth · Folder · Task · Account · GuestCarryOver]
-        NLP[NLP<br/>VoiceTaskParser · VoiceFolderGuesser · NlpPipeline]
-        NOTIF[NotificationScheduler<br/>flutter_local_notifications]
-        UI --> SVC
-        UI --> NLP
-        SVC --> NOTIF
-    end
-    STT[Android Speech Recogniser] --> UI
-    SVC <--> FA[(Firebase Auth)]
-    SVC <--> FS[(Cloud Firestore)]
-    NLP --> FS
-    NOTIF --> OS[Android AlarmManager]
-    OS -->|Done / Dismiss| NOTIF
-```
-
+<img src="assets/ArchitectureDesign.png" alt="Fam-Assist ArchitectureDesign" width="140"/>
 ## Tech stack
 
 | Layer         | Technology                                                                              |
@@ -313,11 +296,3 @@ If it rings late, enable **Settings → Apps → Fam-Assist → Alarms & reminde
 3. Open a pull request describing the change
 
 To teach the parser a new action word, add it to `_taskActionWords` in `voice_task_parser.dart` (verbs only — nouns such as _baju_ or _kereta_ would cause wrong splits).
-
-## License
-
-Add a `LICENSE` file of your choice (e.g. MIT) before publishing.
-
----
-
-<div align="center">Built with Flutter & Firebase · Made for busy families 🏠</div>
