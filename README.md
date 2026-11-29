@@ -92,7 +92,10 @@ flowchart LR
 It is **classical, rule-based NLP** (regex, dictionaries, stemming, edit-distance and phonetic matching) — no cloud LLM, so parsing is instant, free and private. Only speech-to-text is done by the phone's Google recogniser.
 
 ➡️ Full walk-through with code and line numbers: **[docs/NLP_PIPELINE.md](docs/NLP_PIPELINE.md)**
-<img src="assets/NLP_Pipeline.png" alt="Fam-Assist NLP_Pipeline" width="140"/>
+
+<p align="center">
+  <img src="assets/NLP_Pipeline.png" alt="Fam-Assist NLP pipeline" width="100%"/>
+</p>
 
 ## Speaking guide
 
@@ -110,7 +113,9 @@ Defaults: no time → **09:00**; _hari ini / esok_ with no time → **17:00**; _
 
 ## Architecture
 
-<img src="assets/ArchitectureDesign.png" alt="Fam-Assist ArchitectureDesign" width="140"/>
+<p align="center">
+  <img src="assets/ArchitectureDesign.png" alt="Fam-Assist architecture" width="100%"/>
+</p>
 ## Tech stack
 
 | Layer         | Technology                                                                              |
