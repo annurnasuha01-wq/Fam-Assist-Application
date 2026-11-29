@@ -45,7 +45,6 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
   static const String _newFolderKey = '__new_folder__';
 
   final _titleController = TextEditingController();
-  final _descController = TextEditingController();
   final _newFolderController = TextEditingController();
 
   late List<String> _folderNames;
@@ -76,7 +75,6 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
   @override
   void dispose() {
     _titleController.dispose();
-    _descController.dispose();
     _newFolderController.dispose();
     super.dispose();
   }
@@ -161,13 +159,11 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
       return;
     }
 
-    final desc = _descController.text.trim();
     final result = await TaskService.createTask(
       folderId: folder.folderId!,
       folderName: folder.folderName ?? folderName,
       title: title,
       taskDatetime: _combined,
-      description: desc.isEmpty ? null : desc,
     );
     if (!mounted) return;
 
@@ -274,7 +270,7 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
               Center(
                 child: Container(
                   width: 40,
@@ -371,16 +367,6 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 14),
-
-              _label('Notes (optional):'),
-              TextField(
-                controller: _descController,
-                enabled: !_saving,
-                maxLines: 2,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: _fieldDecoration('Add details'),
               ),
 
               if (_error != null) ...[
