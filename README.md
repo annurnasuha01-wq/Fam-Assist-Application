@@ -22,6 +22,7 @@ Say _"Noah beli roti rabu, Maryam basuh kasut khamis"_ and Fam-Assist creates tw
 
 - [About](#about)
 - [Key features](#key-features)
+- [Screenshots](#screenshots)
 - [How it works](#how-it-works)
 - [Speaking guide](#speaking-guide)
 - [Architecture](#architecture)
@@ -76,6 +77,44 @@ The language understanding is built from scratch in Dart as a **rule-based NLP p
 - 🔐 Per-user Firestore Security Rules
 
 ➡️ The full feature list with code locations is in **[docs/FEATURES.md](docs/FEATURES.md)**.
+
+## Screenshots
+
+<table align="center">
+  <tr>
+    <th align="center">Login</th>
+    <th align="center">Forgot password</th>
+    <th align="center">Dashboard</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/screenshots/login.jpeg" alt="Login screen" width="220"/></td>
+    <td align="center"><img src="assets/screenshots/forgot-password.jpeg" alt="Forgot password screen" width="220"/></td>
+    <td align="center"><img src="assets/screenshots/dashboard.jpeg" alt="Dashboard with family folders and latest tasks" width="220"/></td>
+  </tr>
+  <tr>
+    <td align="center">Username login, Google Sign-In or use without login (guest mode)</td>
+    <td align="center">Reset link sent by username or email</td>
+    <td align="center">Family folders, task counters and latest tasks</td>
+  </tr>
+</table>
+
+<table align="center">
+  <tr>
+    <th align="center">Folder menu</th>
+    <th align="center">Profile menu</th>
+    <th align="center">All tasks</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/screenshots/folder-menu.jpeg" alt="Folder menu with open and delete options" width="220"/></td>
+    <td align="center"><img src="assets/screenshots/profile-menu.jpeg" alt="Profile menu with voice language, hands-free save and test alarm" width="220"/></td>
+    <td align="center"><img src="assets/screenshots/all-tasks.jpeg" alt="All tasks screen with search and filters" width="220"/></td>
+  </tr>
+  <tr>
+    <td align="center">Open or delete a family folder</td>
+    <td align="center">Voice language, Hands-free save and Test alarm</td>
+    <td align="center">Search, date filters, status filters and multi-select</td>
+  </tr>
+</table>
 
 ## How it works
 
@@ -164,6 +203,7 @@ Fam-Assist-Application/
 │   └── widgets/task_card.dart  add_task_sheet.dart
 ├── android/                               # permissions and receivers for alarms
 ├── assets/                                # images and diagrams
+│   └── screenshots/                       # app screenshots used in this README
 ├── docs/                                  # FEATURES.md, NLP_PIPELINE.md
 ├── firestore.rules
 └── .github/workflows/                     # CI build
